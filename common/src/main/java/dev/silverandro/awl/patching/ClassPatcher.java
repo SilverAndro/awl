@@ -14,7 +14,7 @@ public final class ClassPatcher {
     private static Instrumentation instr;
 
     private static boolean didInitialize = false;
-    static final HashSet<String> loadedClasses = new HashSet<>(1000);
+    static final Set<Object> loadedClasses = Collections.synchronizedSet(new HashSet<>(1000));
 
     static final Int2ObjectArrayMap<Probe> probesById = new Int2ObjectArrayMap<>();
     static final Map<String, IntList> probeIdsByClass = new HashMap<>();
@@ -33,6 +33,7 @@ public final class ClassPatcher {
 
     public static void setInstrumentationObject(Instrumentation instrObject) {
         if (instrObject == null) throw new IllegalArgumentException("Attempting to set instrumentation object to null");
+        // no need to check redefinition, we'll never need it
         if (!instrObject.isRetransformClassesSupported()) throw new IllegalArgumentException("Class retransformation not supported on this JVM");
         instr = instrObject;
     }

@@ -2,22 +2,24 @@ package dev.silverandro.awl.action;
 
 import dev.silverandro.awl.patching.ClassPatcher;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 @SuppressWarnings("deprecation")
 public final class ProbeManager {
-    private static int nextProbeID = 1;
+    private static final AtomicInteger nextProbeID = new AtomicInteger(1);
 
     private ProbeManager() {}
 
     static void disableProbe(int probeID) {
-        AwlProbeHooks.enableProbe(probeID);
-    }
-
-    static void enableProbe(int probeID) {
         AwlProbeHooks.disableProbe(probeID);
     }
 
+    static void enableProbe(int probeID) {
+        AwlProbeHooks.enableProbe(probeID);
+    }
+
     static int installProbe(Probe probe) {
-        int newProbeID = nextProbeID++;
+        int newProbeID = nextProbeID.getAndIncrement();
         ClassPatcher.load(newProbeID, probe);
         ClassPatcher.updateClass(probe.targetClass);
         return newProbeID;

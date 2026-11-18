@@ -41,12 +41,6 @@ dependencies {
     clientAdditionalRuntimeClasspath("net.bytebuddy:byte-buddy-agent:1.18.14")
     serverAdditionalRuntimeClasspath("net.bytebuddy:byte-buddy-agent:1.18.14")
     jarJar(project(":agent"))
-
-    dependencies {
-        implementation(fileTree("garbage") {
-            include("*.jar")
-        })
-    }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
