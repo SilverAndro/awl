@@ -2,6 +2,9 @@ package dev.silverandro.awl.action.memory;
 
 import dev.silverandro.awl.action.ProbeManager;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import net.minecraft.core.BlockPos;
+
+import java.util.UUID;
 
 /**
  * @deprecated Do not invoke methods from this class. This class exists ONLY for dynamically injected probes into the game code.
@@ -25,7 +28,15 @@ public final class AwlProbeHooks {
     }
 
     public static void countHit(int probeID) {
-        if (!disabledProbes.contains(probeID)) AwlProbeMemory.hitCounters[probeID].increment();
+        if (!disabledProbes.contains(probeID)) AwlProbeMemory.globalMemory.hitCounters[probeID].increment();
+    }
+
+    public static void countHit(UUID uuid, int probeID) {
+        if (!disabledProbes.contains(probeID)) AwlProbeMemory.ofContext(uuid).hitCounters[probeID].increment();
+    }
+
+    public static void countHit(BlockPos blockPos, int probeID) {
+        if (!disabledProbes.contains(probeID)) AwlProbeMemory.ofContext(blockPos).hitCounters[probeID].increment();
     }
 
     public static void traceCaller(int probeID) {
@@ -36,6 +47,7 @@ public final class AwlProbeHooks {
                     .map(StackWalker.StackFrame::getMethodName)
                     .orElse("UNKNOWN")
             );
+
             // TODO Log to tracker
         }
     }

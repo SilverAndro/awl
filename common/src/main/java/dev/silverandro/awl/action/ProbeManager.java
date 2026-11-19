@@ -22,7 +22,6 @@ public final class ProbeManager {
 
     static int installProbe(Probe probe) {
         int newProbeID = nextProbeID.getAndIncrement();
-        AwlProbeMemory.prepareMemory(newProbeID);
         ClassPatcher.load(newProbeID, probe);
         ClassPatcher.updateClass(probe.targetClass);
         return newProbeID;

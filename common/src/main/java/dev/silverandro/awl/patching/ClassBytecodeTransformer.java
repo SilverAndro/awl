@@ -45,6 +45,8 @@ public class ClassBytecodeTransformer implements ClassFileTransformer {
         return ClassFileTransformer.super.transform(loader, className, classBeingRedefined, protectionDomain, classfileBuffer);
     }
 
+    // TODO: Figure out some way to determine if this is an entity, block entity, ect or not to modify what method we call
+    // Do we have class trees at all? future task for sure
     private InsnList generateProbeHooks(int probeID, Probe probe) {
         InsnList insn = new InsnList();
         EnumSet<Probe.Action> actions = probe.getActions();
