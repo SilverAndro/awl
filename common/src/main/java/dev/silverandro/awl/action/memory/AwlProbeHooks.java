@@ -1,7 +1,7 @@
-package dev.silverandro.awl.action;
+package dev.silverandro.awl.action.memory;
 
+import dev.silverandro.awl.action.ProbeManager;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.ints.IntSet;
 
 /**
  * @deprecated Do not invoke methods from this class. This class exists ONLY for dynamically injected probes into the game code.
@@ -9,17 +9,23 @@ import it.unimi.dsi.fastutil.ints.IntSet;
  */
 @Deprecated
 @SuppressWarnings("DeprecatedIsStillUsed")
-public class AwlProbeHooks {
-    private static final IntSet disabledProbes = new IntOpenHashSet();
+public final class AwlProbeHooks {
+    private AwlProbeHooks() {}
+
+    private static final IntOpenHashSet disabledProbes = new IntOpenHashSet();
 
     private static final StackWalker WALKER = StackWalker.getInstance();
 
-    static void disableProbe(int probeID) {
+    public static void disableProbe(int probeID) {
         disabledProbes.add(probeID);
     }
 
-    static void enableProbe(int probeID) {
+    public static void enableProbe(int probeID) {
         disabledProbes.remove(probeID);
+    }
+
+    public static void countHit(int probeID) {
+        if (!disabledProbes.contains(probeID)) AwlProbeMemory.hitCounters[probeID].increment();
     }
 
     public static void traceCaller(int probeID) {

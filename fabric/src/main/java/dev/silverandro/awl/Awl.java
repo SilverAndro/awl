@@ -1,5 +1,6 @@
 package dev.silverandro.awl;
 
+import dev.silverandro.awl.action.Probe;
 import net.bytebuddy.agent.ByteBuddyAgent;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -24,6 +25,12 @@ public class Awl implements ModInitializer {
         }
 
         Constants.LOG.info("Attempting to install zombie hook");
+        new Probe.ProbeBuilder()
+                .inClass("net/minecraft/world/entity/monster/Zombie")
+                .inMethod("aiStep()V")
+                .atOffset(0)
+                .withActions(Probe.Action.COUNT_HIT)
+                .submit();
     }
 
     private void bootstrap() throws ClassNotFoundException, NoSuchFieldException, IllegalAccessException, IOException {

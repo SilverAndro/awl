@@ -1,5 +1,7 @@
 package dev.silverandro.awl.action;
 
+import dev.silverandro.awl.action.memory.AwlProbeHooks;
+import dev.silverandro.awl.action.memory.AwlProbeMemory;
 import dev.silverandro.awl.patching.ClassPatcher;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,6 +22,7 @@ public final class ProbeManager {
 
     static int installProbe(Probe probe) {
         int newProbeID = nextProbeID.getAndIncrement();
+        AwlProbeMemory.prepareMemory(newProbeID);
         ClassPatcher.load(newProbeID, probe);
         ClassPatcher.updateClass(probe.targetClass);
         return newProbeID;

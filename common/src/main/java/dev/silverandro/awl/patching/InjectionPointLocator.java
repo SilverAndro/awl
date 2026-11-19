@@ -48,23 +48,21 @@ public class InjectionPointLocator extends ClassNode {
             String targetMethod = probe.getTargetMethod();
             int targetOffset = probe.getTargetOffset();
 
-            // Find the matching method node
             MethodNode methodNode = findMethod(targetMethod);
             if (methodNode == null || methodNode.instructions == null) {
                 throw new IllegalStateException("Attempting to inject to an offset that doesn't exist in the target method");
             }
 
-            // Check if targetOffset is within the method's bytecode range
-            int maxOffset = computeMaxOffset(methodNode.instructions);
+            int maxOffset = methodNode.instructions.size();
             boolean exists = targetOffset >= 0 && targetOffset <= maxOffset;
 
             if (!exists) {
                 throw new IllegalStateException("Attempting to inject to an offset that doesn't exist in the target method");
             }
 
-            injectionPoints.add(new InjectionPointInfo(probeId, className, targetMethod, targetOffset, methodNode));
-            Constants.LOG.info("Probe {} in {}.{}: target offset {}, method max offset {}, injection point exists: {}",
-                    probeId, className, targetMethod, targetOffset, maxOffset, exists);
+            injectionPoints.add(new InjectionPointInfo(probeId, targetOffset, methodNode));
+            Constants.LOG.info("Probe {} in {}.{}: target offset {}, method max offset {}",
+                    probeId, className, targetMethod, targetOffset, maxOffset);
         }
     }
 
@@ -79,22 +77,5 @@ public class InjectionPointLocator extends ClassNode {
             }
         }
         return null;
-    }
-
-    /**
-     * Computes the maximum bytecode offset in an instruction list by iterating
-     * through all instructions and tracking the offset of each LabelNode
-     */
-    private static int computeMaxOffset(InsnList instructions) {
-        int maxOffset = 0;
-        for (AbstractInsnNode insn = instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof LabelNode labelNode) {
-                int offset = labelNode.getLabel().getOffset();
-                if (offset >= 0 && offset > maxOffset) {
-                    maxOffset = offset;
-                }
-            }
-        }
-        return maxOffset;
     }
 }
