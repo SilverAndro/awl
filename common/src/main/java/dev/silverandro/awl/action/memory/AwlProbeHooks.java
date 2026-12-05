@@ -41,11 +41,11 @@ public final class AwlProbeHooks {
 
     public static void traceCaller(int probeID) {
         if (!disabledProbes.contains(probeID)) {
-            WALKER.walk(stream ->
-                stream.skip(2)
-                    .findFirst()
-                    .map(StackWalker.StackFrame::getMethodName)
-                    .orElse("UNKNOWN")
+            String name = WALKER.walk(stream ->
+                    stream.skip(2)
+                            .findFirst()
+                            .map(StackWalker.StackFrame::getMethodName)
+                            .orElse("UNKNOWN")
             );
 
             // TODO Log to tracker
