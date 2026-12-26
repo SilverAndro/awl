@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.core.BlockPos;
 
 import java.util.UUID;
+import java.util.concurrent.atomic.LongAdder;
 
 /**
  * @deprecated Do not invoke methods from this class. This class exists ONLY for dynamically injected probes into the game code.
@@ -17,7 +18,9 @@ public final class AwlProbeHooks {
 
     private static final IntOpenHashSet disabledProbes = new IntOpenHashSet();
 
-    private static final StackWalker WALKER = StackWalker.getInstance();
+    private static final StackWalker WALKER = StackWalker.getInstance(
+            StackWalker.Option.RETAIN_CLASS_REFERENCE
+    );
 
     public static void disableProbe(int probeID) {
         disabledProbes.add(probeID);
@@ -28,27 +31,45 @@ public final class AwlProbeHooks {
     }
 
     public static void countHit(int probeID) {
-        if (!disabledProbes.contains(probeID)) AwlProbeMemory.globalMemory.hitCounters[probeID].increment();
+        if (!disabledProbes.contains(probeID)) recordHit(AwlProbeMemory.globalMemory, probeID);
     }
 
     public static void countHit(UUID uuid, int probeID) {
-        if (!disabledProbes.contains(probeID)) AwlProbeMemory.ofContext(uuid).hitCounters[probeID].increment();
+        if (!disabledProbes.contains(probeID)) recordHit(AwlProbeMemory.ofContext(uuid), probeID);
     }
 
     public static void countHit(BlockPos blockPos, int probeID) {
-        if (!disabledProbes.contains(probeID)) AwlProbeMemory.ofContext(blockPos).hitCounters[probeID].increment();
+        if (!disabledProbes.contains(probeID)) recordHit(AwlProbeMemory.ofContext(blockPos), probeID);
+    }
+
+    private static void recordHit(AwlProbeMemory memory, int probeID) {
+        LongAdder[] counters = memory.hitCounters;
+        if (probeID >= counters.length || counters[probeID] == null) {
+            memory.prepareMemory(probeID);
+            counters = memory.hitCounters;
+        }
+        counters[probeID].increment();
     }
 
     public static void traceCaller(int probeID) {
         if (!disabledProbes.contains(probeID)) {
-            String name = WALKER.walk(stream ->
+            String caller = WALKER.walk(stream ->
                     stream.skip(2)
                             .findFirst()
-                            .map(StackWalker.StackFrame::getMethodName)
+                            .map(TraceLog::formatFrame)
                             .orElse("UNKNOWN")
             );
 
-            // TODO Log to tracker
+            recordCaller(AwlProbeMemory.globalMemory, probeID, caller);
         }
+    }
+
+    private static void recordCaller(AwlProbeMemory memory, int probeID, String caller) {
+        TraceLog[] logs = memory.callerTraces;
+        if (probeID >= logs.length || logs[probeID] == null) {
+            memory.prepareTrace(probeID);
+            logs = memory.callerTraces;
+        }
+        logs[probeID].record(caller);
     }
 }

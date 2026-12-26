@@ -24,6 +24,7 @@ dependencies {
     implementation "org.ow2.asm:asm:9.11.1"
     implementation "org.ow2.asm:asm-commons:9.11.1"
     implementation "org.ow2.asm:asm-tree:9.11.1"
+    compileOnly "org.vineflower:vineflower:1.12.0"
 }
 
 configurations {

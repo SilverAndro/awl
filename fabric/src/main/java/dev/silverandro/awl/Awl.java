@@ -1,8 +1,10 @@
 package dev.silverandro.awl;
 
 import dev.silverandro.awl.action.Probe;
+import dev.silverandro.awl.command.AwlCommands;
 import net.bytebuddy.agent.ByteBuddyAgent;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.FileInputStream;
@@ -18,6 +20,9 @@ public class Awl implements ModInitializer {
     @Override
     public void onInitialize() {
         Constants.LOG.info("Hello Fabric world!");
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> AwlCommands.register(dispatcher));
+
         try {
             bootstrap();
         } catch (ClassNotFoundException | NoSuchFieldException | IllegalAccessException | IOException e) {
@@ -29,7 +34,7 @@ public class Awl implements ModInitializer {
                 .inClass("net/minecraft/world/entity/monster/Zombie")
                 .inMethod("aiStep()V")
                 .atOffset(0)
-                .withActions(Probe.Action.COUNT_HIT)
+                .withActions(Probe.Action.TRACE_CALLER)
                 .submit();
     }
 

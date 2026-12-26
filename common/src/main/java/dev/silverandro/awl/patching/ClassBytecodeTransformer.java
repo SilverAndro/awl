@@ -1,5 +1,6 @@
 package dev.silverandro.awl.patching;
 
+import dev.silverandro.awl.Context;
 import dev.silverandro.awl.action.Probe;
 import it.unimi.dsi.fastutil.ints.IntList;
 import org.objectweb.asm.ClassReader;
@@ -20,7 +21,7 @@ import java.util.List;
 public class ClassBytecodeTransformer implements ClassFileTransformer {
     @Override
     public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) throws IllegalClassFormatException {
-        ClassPatcher.loadedClasses.add(className);
+        Context.loadedClasses.add(className);
         IntList listOfProbeIDs = ClassPatcher.probeIdsByClass.get(className);
         if (listOfProbeIDs != null && !listOfProbeIDs.isEmpty()) {
             ClassReader classReader = new ClassReader(classfileBuffer);
@@ -45,8 +46,7 @@ public class ClassBytecodeTransformer implements ClassFileTransformer {
         return ClassFileTransformer.super.transform(loader, className, classBeingRedefined, protectionDomain, classfileBuffer);
     }
 
-    // TODO: Figure out some way to determine if this is an entity, block entity, ect or not to modify what method we call
-    // Do we have class trees at all? future task for sure
+    // TODO: use INDY to resolve callsites based on the type of object we are (entity/blockentity, ect)
     private InsnList generateProbeHooks(int probeID, Probe probe) {
         InsnList insn = new InsnList();
         EnumSet<Probe.Action> actions = probe.getActions();

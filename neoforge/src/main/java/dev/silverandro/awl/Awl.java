@@ -1,11 +1,13 @@
 package dev.silverandro.awl;
 
 
+import dev.silverandro.awl.command.AwlCommands;
 import net.bytebuddy.agent.ByteBuddyAgent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -20,6 +22,9 @@ import java.nio.file.StandardCopyOption;
 public class Awl {
     public Awl(IEventBus eventBus) throws IOException, NoSuchFieldException, ClassNotFoundException, IllegalAccessException {
         Constants.LOG.info("Hello NeoForge world!");
+
+        eventBus.addListener((RegisterCommandsEvent event) -> AwlCommands.register(event.getDispatcher()));
+
         bootstrap();
     }
 
